@@ -30,35 +30,9 @@ from datetime import datetime
 from collections import defaultdict
 from typing import Optional, Union
 
+from .loaders import load_numbers
 
-def load_numbers(path: str) -> pd.DataFrame:
-    """Apple Numbers dosyasını DataFrame olarak yükler (opsiyonel bağımlılık)."""
-    try:
-        from numbers_parser import Document
-    except ImportError as exc:  # pragma: no cover
-        raise ImportError(
-            "Numbers dosyaları için 'numbers-parser' gerekir: pip install numbers-parser"
-        ) from exc
-    doc = Document(path)
-    table = doc.sheets[0].tables[0]
-    rows = list(table.rows())
-    if not rows:
-        return pd.DataFrame()
-    headers = [
-        str(c.value).strip() if c.value is not None else f"col{i}"
-        for i, c in enumerate(rows[0])
-    ]
-    data = []
-    for row in rows[1:]:
-        vals = [c.value for c in row]
-        if all(v is None or (isinstance(v, str) and str(v).strip() == "") for v in vals):
-            continue
-        data.append(vals)
-    if not data:
-        return pd.DataFrame(columns=headers)
-    df = pd.DataFrame(data, columns=headers[: len(data[0])])
-    df.columns = [c.strip() if isinstance(c, str) else c for c in df.columns]
-    return df
+__all__ = ["ZMD4CGenerator", "load_numbers"]
 
 
 def normalize_pyp(val) -> Optional[str]:

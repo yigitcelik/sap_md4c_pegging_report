@@ -11,7 +11,22 @@ pip install -r requirements.txt
 ## Kullanım
 
 ```bash
-python -m zmd4c.cli --girisler examples/inputs/girisler.xlsx --cikislar examples/inputs/cikislar.xlsx --depo examples/inputs/depo.xlsx --bom examples/inputs/bom.xlsx --lead-times examples/inputs/lead_times_ornek.xlsx --order 222222 --reference-date 2026-12-20 --out examples/outputs/zmd4c_222222.xlsx
+python -m zmd4c \
+  --girisler examples/inputs/girisler.xlsx \
+  --cikislar examples/inputs/cikislar.xlsx \
+  --depo examples/inputs/depo.xlsx \
+  --bom examples/inputs/bom.xlsx \
+  --lead-times examples/inputs/lead_times_ornek.xlsx \
+  --order 222222 \
+  --reference-date 2026-12-20 \
+  --out examples/outputs/zmd4c_222222.xlsx
+```
+
+Testler:
+
+```bash
+pip install pytest
+python -m pytest tests -q
 ```
 
 ## Girdi Dosyaları

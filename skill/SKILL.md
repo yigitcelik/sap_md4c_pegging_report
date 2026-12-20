@@ -11,12 +11,27 @@ Generate a multi-level pegging report (ZMD4C) that shows how a specific order’
 
 ## When to Use
 
-- User provides `girisler`, `cikislar`, `depo`, `bom` files (Numbers or Excel) and asks for the ZMD4C of a specific order (`mip_oge`).
+- User provides `girisler`, `cikislar`, `depo`, `bom` files (Excel primary; Numbers optional) and asks for the ZMD4C of a specific order (`mip_oge`).
+
+## CLI (preferred)
+
+```bash
+python -m zmd4c \
+  --girisler examples/inputs/girisler.xlsx \
+  --cikislar examples/inputs/cikislar.xlsx \
+  --depo examples/inputs/depo.xlsx \
+  --bom examples/inputs/bom.xlsx \
+  --lead-times examples/inputs/lead_times_ornek.xlsx \
+  --order 222222 --reference-date 2026-12-20 \
+  --out examples/outputs/zmd4c_222222.xlsx
+```
+
+Python API lives in the `zmd4c` package (`zmd4c/__init__.py`). Behavioral evals are mirrored in `tests/test_smoke.py`.
 - User wants to understand or regenerate the allocation logic that produces a ZMD4C-style hierarchical report.
 
 ## Core Workflow
 
-1. Load the four input tables with `load_numbers` or `pandas.read_excel`.
+1. Load the input tables with `zmd4c.load_input` (Excel `.xlsx`/`.xls` primary; `.numbers` optional via `load_numbers`).
 2. Instantiate `ZMD4CGenerator(girisler_df, cikislar_df, depo_df, bom_df)`.
 3. Call `generate_for_order(order_no)` — returns a DataFrame with columns:
    `seviye, malzeme_no, miktar, oge, pln_termin, ihtiyac_termin, tur, hesap_tayini, PYP, hesaplanan_bitis, gecikme_gun`.
