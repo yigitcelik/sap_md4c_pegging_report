@@ -12,13 +12,13 @@ Kurallar:
   3. Kendisine çıkışı olan Üretsip / SAStrm
   4. SAT
   5. plnsip
-- "Kendisine çıkışı olan" kontrolü sadece Ara Çıkış türleri (sprzv, ik_iht, fj_iht) ile yapılır.
+- "Kendisine çıkışı olan" kontrolü sadece Ara Çıkış türleri (sprzv, ik_iht, fu_iht) ile yapılır.
   Ana Çıkış türleri: Sprs, Biriht, teslimat, Sekterakus
   Ara Çıkış türleri → Girişler: üretsip, plnsip, sastrm, SAT
 - İhtiyaçlar tarih sırasına göre (erken olan önce) kaynak alır.
 - Kısmi atama yapılabilir.
 - Münferit_toplu = 1 olan ihtiyaçlarda kaynak PYP’si sipariş PYP’si ile aynı olmalıdır.
-- Alt seviye patlatma: Sadece o siparişe bağlı bir **ara çıkış** (sprzv, ik_iht, fj_iht vb.) varsa yapılır.
+- Alt seviye patlatma: Sadece o siparişe bağlı bir **ara çıkış** (sprzv, ik_iht, fu_iht vb.) varsa yapılır.
   Stokla kapanan veya ara çıkışı olmayan emirlerin altı patlatılmaz.
 - Seviye 0 = istenen siparişin kendisi.
 """
@@ -58,7 +58,8 @@ def clean_oge(val) -> str:
 class ZMD4CGenerator:
     # Diyagramdan gelen sınıflandırma
     ANA_CIKIS_TYPES = {"sprs", "biriht", "teslimat", "sekterakus"}
-    ARA_CIKIS_TYPES = {"sprzv", "ik_iht", "ik.iht", "fj_iht", "fj.iht"}
+    # fu_iht dogru yazim; fj_iht/eski varyantlar veri uyumlulugu icin korunuyor
+    ARA_CIKIS_TYPES = {"sprzv", "ik_iht", "ik.iht", "fu_iht", "fu.iht", "fj_iht", "fj.iht"}
     GIRIS_FROM_ARA = {"uretsip", "plnsip", "sastrm", "sat"}
 
     def __init__(
@@ -167,7 +168,7 @@ class ZMD4CGenerator:
         return 9
 
     def has_exit_for_order(self, mip_oge) -> bool:
-        """Sadece ara çıkış türleri (sprzv, ik_iht, fj_iht) 'kendisine çıkışı olan' sayılır."""
+        """Sadece ara çıkış türleri (sprzv, ik_iht, fu_iht) 'kendisine çıkışı olan' sayılır."""
         oge = clean_oge(mip_oge)
         if not oge:
             return False

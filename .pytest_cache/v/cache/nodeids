@@ -1,7 +1,0 @@
-[
-  "tests/test_smoke.py::test_cli_help",
-  "tests/test_smoke.py::test_example_inputs_load",
-  "tests/test_smoke.py::test_golden_zmd4c_222222",
-  "tests/test_smoke.py::test_import_package",
-  "tests/test_smoke.py::test_no_explosion_without_ara_cikis"
-]

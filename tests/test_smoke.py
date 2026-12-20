@@ -69,20 +69,32 @@ def test_golden_zmd4c_222222():
 
     golden = pd.read_excel(golden_path)
 
-    assert list(result.columns) == list(golden.columns), (
-        "Kolon sirasi/farki beklenen ZMD4C sema'sindan farkli: "
-        f"uretilen={list(result.columns)} golden={list(golden.columns)}"
+    # Golden (SAP ZMD4C raporu) beklenen sema ve degerleri verir.
+    # Uretilen rapor golden'daki kolonlari ayni sirada icermeli;
+    # ek kolonlara (ornek: hesaplanan_bitis) izin verilir ama sona eklenir.
+    missing = [c for c in golden.columns if c not in result.columns]
+    assert not missing, f"Uretilen raporda eksik kolonlar: {missing}"
+
+    golden_order = list(golden.columns)
+    produced_common = [c for c in result.columns if c in golden.columns]
+    assert produced_common == golden_order, (
+        "Kolon sirasi golden sema'si ile ayni degil: "
+        f"uretilen={produced_common} golden={golden_order}"
     )
+    extra = [c for c in result.columns if c not in golden.columns]
+    assert list(result.columns) == golden_order + extra, (
+        "Ek kolonlar golden kolonlarindan sonra gelmeli: "
+        f"uretilen={list(result.columns)}"
+    )
+
     assert len(result) == len(golden), (
         f"Satir sayisi farkli: uretilen={len(result)} golden={len(golden)}"
     )
 
-    cmp_cols = ["seviye", "malzeme_no", "miktar", "tur"]
-    for col in cmp_cols:
-        if col in golden.columns:
-            a = result[col].astype(str).str.strip().tolist()
-            b = golden[col].astype(str).str.strip().tolist()
-            assert a == b, f"{col} degerleri golden ile ayni degil"
+    for col in golden.columns:
+        a = result[col].astype(str).str.strip().tolist()
+        b = golden[col].astype(str).str.strip().tolist()
+        assert a == b, f"{col} degerleri golden ile ayni degil"
 
 
 @pytest.mark.skipif(not INPUTS.exists(), reason="ornek girdiler yok")

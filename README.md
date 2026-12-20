@@ -34,7 +34,7 @@ python -m pytest tests -q
 | Dosya | Açıklama |
 |---|---|
 | girisler.xlsx | Giriş emirleri (uretsip, plnsip, sastrm, SAT) |
-| cikislar.xlsx | Çıkış emirleri (sprs, biriht, teslimat, sekterakus, sprzv, ik_iht, fj_iht) |
+| cikislar.xlsx | Çıkış emirleri (sprs, biriht, teslimat, sekterakus, sprzv, ik_iht, fu_iht) |
 | depo.xlsx | Stok verileri |
 | bom.xlsx | BOM (Bill of Materials) verileri |
 | lead_times_ornek.xlsx | Malzeme başına üretim/tedarik süresi |
@@ -47,13 +47,13 @@ python -m pytest tests -q
   3. Kendisine çıkışı olan Üretsip / SAStrm
   4. SAT
   5. plnsip
-- "Kendisine çıkışı olan" kontrolü sadece Ara Çıkış türleri (sprzv, ik_iht, fj_iht) ile yapılır.
+- "Kendisine çıkışı olan" kontrolü sadece Ara Çıkış türleri (sprzv, ik_iht, fu_iht) ile yapılır.
   Ana Çıkış türleri: Sprs, Biriht, teslimat, Sekterakus
   Ara Çıkış türleri → Girişler: üretsip, plnsip, sastrm, SAT
 - İhtiyaçlar tarih sırasına göre (erken olan önce) kaynak alır.
 - Kısmi atama yapılabilir.
 - Münferit_toplu = 1 olan ihtiyaçlarda kaynak PYP’si sipariş PYP’si ile aynı olmalıdır.
-- Alt seviye patlatma: Sadece o siparişe bağlı bir **ara çıkış** (sprzv, ik_iht, fj_iht vb.) varsa yapılır.
+- Alt seviye patlatma: Sadece o siparişe bağlı bir **ara çıkış** (sprzv, ik_iht, fu_iht vb.) varsa yapılır.
   Stokla kapanan veya ara çıkışı olmayan emirlerin altı patlatılmaz.
 - Seviye 0 = istenen siparişin kendisi.
 

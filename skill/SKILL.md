@@ -62,7 +62,7 @@ gen = ZMD4CGenerator(gir, cik, dep, bom, lead_times=lead_times, reference_date=d
 - Demands are processed earliest-date first.
 - `munferit_toplu = 1` → source PYP must match demand PYP.
 - Partial allocation is allowed.
-- Lower BOM levels are exploded **only** when the covering order has at least one ara-çıkış (`sprzv`, `ik_iht`, `fj_iht` …). Stock-only coverage never explodes further.
+- Lower BOM levels are exploded **only** when the covering order has at least one ara-çıkış (`sprzv`, `ik_iht`, `fu_iht` …). Stock-only coverage never explodes further.
 - Ana çıkış types (`Sprs`, `Biriht`, `teslimat`, `Sekterakus`) do not count as “own exit” for priority.
 
 ## Script Location
