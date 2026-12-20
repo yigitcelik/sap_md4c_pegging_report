@@ -10,6 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUTS = ROOT / "examples" / "inputs"
+OUTPUTS = ROOT / "examples" / "outputs"
 
 
 def test_import_package():
@@ -39,6 +40,12 @@ def test_example_inputs_load():
     for name in names:
         df = load_input(str(INPUTS / name))
         assert len(df) > 0, name + " bos"
+
+
+def load_input_df(name: str):
+    from zmd4c import load_input
+
+    return load_input(str(INPUTS / name))
 
 
 def _norm_series(series):
@@ -78,47 +85,69 @@ def _generate(order: str):
     return gen.generate_for_order(order)
 
 
+GOLDEN_ORDER = "222222"
+
+# Siparis girdide yoksa golden karsilastirmasi anlamsizlasir.
+GOLDEN_REQUIRED_ORDERS = {GOLDEN_ORDER}
+
+
+def _report_key(series_row) -> tuple:
+    return tuple(series_row)
+
+
 @pytest.mark.skipif(not INPUTS.exists(), reason="ornek girdiler yok")
-def test_golden_zmd4c_222222():
-    """evals.json / basic_order_pegging: siparis 222222 -> ornek cikti ile karsilastir."""
+def test_golden_zmd4c():
+    """evals.json / basic_order_pegging: uretilen rapor referans cikti ile ayni olmali.
+
+    Girdi dosyalari degistiginde bu test bilerek kirilir: once girdideki
+    siparislerin hepsi icin rapor uretilir, sonra GOLDEN_REQUIRED_ORDERS
+    guncellenir (boylece "girdi degisti ama golden hâlâ eski girdiyi kose"
+    sessiz gecmez).
+    """
     import pandas as pd
 
-    golden_path = INPUTS / "zmd4c.xlsx"
-    pytest.importorskip("pandas")
+    golden_path = OUTPUTS / f"zmd4c_{GOLDEN_ORDER}.xlsx"
+    if not golden_path.exists():
+        pytest.skip(f"referans cikti yok: {golden_path}")
 
-    try:
-        result = _generate("222222")
-    except ValueError:
-        pytest.skip("siparis 222222 ornek girdilerde yok")
+    # Girdide golden'i uretilebilecek siparisler hâlâ var mi?
+    cikislar = load_input_df("cikislar.xlsx")
+    oge_col = [c for c in cikislar.columns if "oge" in c.lower()][0]
+    orders_in_inputs = {
+        str(v).replace(".0", "", 1) if str(v).endswith(".0") else str(v)
+        for v in cikislar[oge_col]
+    }
+    missing_orders = GOLDEN_REQUIRED_ORDERS - orders_in_inputs
+    assert not missing_orders, (
+        f"Golden girdisi {GOLDEN_ORDER} siparisini bekliyor ama girdide yok: "
+        f"{sorted(missing_orders)}. Once girdileri guncelleyip referansi yeniden uretin."
+    )
 
     golden = pd.read_excel(golden_path)
 
-    # Golden (SAP ZMD4C raporu) beklenen sema ve degerleri verir.
-    # Uretilen rapor golden'daki kolonlari ayni sirada icermeli;
-    # ek kolonlara (ornek: hesaplanan_bitis) izin verilir ama sona eklenir.
-    missing = [c for c in golden.columns if c not in result.columns]
-    assert not missing, f"Uretilen raporda eksik kolonlar: {missing}"
+    import pandas as _pd
 
-    golden_order = list(golden.columns)
-    produced_common = [c for c in result.columns if c in golden.columns]
-    assert produced_common == golden_order, (
-        "Kolon sirasi golden sema'si ile ayni degil: "
-        f"uretilen={produced_common} golden={golden_order}"
-    )
-    extra = [c for c in result.columns if c not in golden.columns]
-    assert list(result.columns) == golden_order + extra, (
-        "Ek kolonlar golden kolonlarindan sonra gelmeli: "
-        f"uretilen={list(result.columns)}"
+    gir = load_input_df("girisler.xlsx")
+    cik = cikislar
+    dep = load_input_df("depo.xlsx")
+    bom = load_input_df("bom.xlsx")
+    lt = load_input_df("lead_times_ornek.xlsx")
+    gen = ZMD4CGenerator(gir, cik, dep, bom, lead_times=lt)
+    result = gen.generate_for_order(GOLDEN_ORDER)
+
+    assert list(result.columns) == list(golden.columns), (
+        "Kolon semasi referans ile ayni degil: "
+        f"uretilen={list(result.columns)} referans={list(golden.columns)}"
     )
 
-    assert len(result) == len(golden), (
-        f"Satir sayisi farkli: uretilen={len(result)} golden={len(golden)}"
+    a = [_report_key(r) for r in zip(*[_norm_series(result[c]) for c in result.columns])]
+    b = [_report_key(r) for r in zip(*[_norm_series(golden[c]) for c in golden.columns])]
+    assert sorted(a) == sorted(b), (
+        "Rapor icerigi referans ile ayni degil.\n"
+        f"uretilen satir sayisi={len(a)} referans={len(b)}\n"
+        f"sadece uretilende={sorted(set(a) - set(b))[:5]}\n"
+        f"sadece referansta={sorted(set(b) - set(a))[:5]}"
     )
-
-    for col in golden.columns:
-        a = _norm_series(result[col])
-        b = _norm_series(golden[col])
-        assert a == b, f"{col} degerleri golden ile ayni degil (uretilen={a} golden={b})"
 
 
 @pytest.mark.skipif(not INPUTS.exists(), reason="ornek girdiler yok")
