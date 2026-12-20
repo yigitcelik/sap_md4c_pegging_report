@@ -65,22 +65,23 @@ gen = ZMD4CGenerator(gir, cik, dep, bom, lead_times=lead_times, reference_date=d
 - Lower BOM levels are exploded **only** when the covering order has at least one ara-çıkış (`sprzv`, `ik_iht`, `fu_iht` …). Stock-only coverage never explodes further.
 - Ana çıkış types (`Sprs`, `Biriht`, `teslimat`, `Sekterakus`) do not count as “own exit” for priority.
 
-## Script Location
+## Package Location
 
-`scripts/zmd4c_generator.py` contains the complete, tested implementation.
+The implementation lives in the `zmd4c` package at the repository root.
 
 ```python
-from scripts.zmd4c_generator import load_numbers, ZMD4CGenerator
+from zmd4c import ZMD4CGenerator, load_input, load_excel, load_numbers
 
-gir = load_numbers("girisler.numbers")
-cik = load_numbers("cikislar.numbers")
-dep = load_numbers("depo.numbers")
-bom = load_numbers("bom.numbers")
+gir = load_input("examples/inputs/girisler.xlsx")
+cik = load_input("examples/inputs/cikislar.xlsx")
+dep = load_input("examples/inputs/depo.xlsx")
+bom = load_input("examples/inputs/bom.xlsx")
 
 gen = ZMD4CGenerator(gir, cik, dep, bom)
 result = gen.generate_for_order("222222")
-result.to_excel("zmd4c_222222.xlsx", index=False)
 ```
+
+Numbers files are still supported with `load_numbers("girisler.numbers")` (requires the optional `numbers-parser` package).
 
 ## Common Issues
 
