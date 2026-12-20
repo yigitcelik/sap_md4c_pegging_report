@@ -1,0 +1,77 @@
+---
+name: zmd4c-pegging
+description: "Generate hierarchical ZMD4C pegging reports from girisler, cikislar, depo and BOM data for a given order. Use when the user asks to create, generate or calculate a ZMD4C file, pegging report, material coverage tree, or needs allocation of supplies to demands with PYP and priority rules."
+type: workflow
+lifecycle: active
+---
+
+# ZMD4C Pegging — Hierarchical Material Coverage Report
+
+Generate a multi-level pegging report (ZMD4C) that shows how a specific order’s requirements are covered by stock and receipts, following date priority, source priority and PYP matching rules.
+
+## When to Use
+
+- User provides `girisler`, `cikislar`, `depo`, `bom` files (Numbers or Excel) and asks for the ZMD4C of a specific order (`mip_oge`).
+- User wants to understand or regenerate the allocation logic that produces a ZMD4C-style hierarchical report.
+
+## Core Workflow
+
+1. Load the four input tables with `load_numbers` or `pandas.read_excel`.
+2. Instantiate `ZMD4CGenerator(girisler_df, cikislar_df, depo_df, bom_df)`.
+3. Call `generate_for_order(order_no)` — returns a DataFrame with columns:
+   `seviye, malzeme_no, miktar, oge, pln_termin, ihtiyac_termin, tur, hesap_tayini, PYP, hesaplanan_bitis, gecikme_gun`.
+4. Optionally export to Excel/Numbers.
+
+## Lead Time / Finish Date Calculation
+
+Pass optional `lead_times` (dict: malzeme_no → days) and `reference_date`:
+
+```python
+lead_times = {"AB-0000-0040": 5, "AD-0000-0040": 3, "MP-0000-0040": 2}
+gen = ZMD4CGenerator(gir, cik, dep, bom, lead_times=lead_times, reference_date=datetime(2026, 12, 20))
+```
+
+- Leaf source finish = natural date only (`pln_termin` or `reference_date` for stock). Lead time is **not** added.
+- Parent finish = max(children finishes) + own lead time
+- Lead time is applied only when the material has lower-level components.
+- `gecikme_gun` = max(0, hesaplanan_bitis − ihtiyac_termin)
+
+## Key Rules (implemented in the script)
+
+- **Source priority** (highest first):  
+  1. ProjeS / Stok (depo)  
+  2. Üretsip / SAStrm without own ara-çıkış  
+  3. Üretsip / SAStrm with own ara-çıkış  
+  4. SAT  
+  5. plnsip
+- Demands are processed earliest-date first.
+- `munferit_toplu = 1` → source PYP must match demand PYP.
+- Partial allocation is allowed.
+- Lower BOM levels are exploded **only** when the covering order has at least one ara-çıkış (`sprzv`, `ik_iht`, `fj_iht` …). Stock-only coverage never explodes further.
+- Ana çıkış types (`Sprs`, `Biriht`, `teslimat`, `Sekterakus`) do not count as “own exit” for priority.
+
+## Script Location
+
+`scripts/zmd4c_generator.py` contains the complete, tested implementation.
+
+```python
+from scripts.zmd4c_generator import load_numbers, ZMD4CGenerator
+
+gir = load_numbers("girisler.numbers")
+cik = load_numbers("cikislar.numbers")
+dep = load_numbers("depo.numbers")
+bom = load_numbers("bom.numbers")
+
+gen = ZMD4CGenerator(gir, cik, dep, bom)
+result = gen.generate_for_order("222222")
+result.to_excel("zmd4c_222222.xlsx", index=False)
+```
+
+## Common Issues
+
+| Symptom | Likely Cause | Fix |
+|---------|--------------|-----|
+| Order not found | `mip_oge` stored as float | Use `clean_oge` (already handled) |
+| Wrong PYP matching | `munferit_toplu` not 1 | Check source data |
+| Missing lower levels | No ara-çıkış for that order | Expected behaviour |
+| Duplicate stock lines | Aggregation key mismatch | Check type+oge+pyp key |

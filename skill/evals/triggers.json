@@ -1,0 +1,10 @@
+{
+  "skill": "zmd4c-pegging",
+  "test_cases": [
+    {"input": "ZMD4C dosyasını üret", "should_trigger": true},
+    {"input": "222222 siparişi için pegging raporu hazırla", "should_trigger": true},
+    {"input": "girisler cikislar depo bom vererek zmd4c oluştur", "should_trigger": true},
+    {"input": "hava durumu nasıl", "should_trigger": false},
+    {"input": "excel dosyasını pdf yap", "should_trigger": false}
+  ]
+}

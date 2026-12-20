@@ -1,0 +1,20 @@
+{
+  "skill": "zmd4c-pegging",
+  "test_cases": [
+    {
+      "name": "basic_order_pegging",
+      "input": "Generate ZMD4C for order 222222 from the attached girisler, cikislar, depo and bom files",
+      "assertions": ["Returns DataFrame with seviye 0 containing the order", "Includes lower-level components with covering sources", "Respects PYP matching for munferit=1"]
+    },
+    {
+      "name": "early_vs_late_demand",
+      "input": "Show the pegging for the earlier demand first; later demand should receive remaining sources",
+      "assertions": ["Earlier demand consumes higher-priority sources (stock) first", "Later demand receives remaining receipts"]
+    },
+    {
+      "name": "no_explosion_without_ara_cikis",
+      "input": "If a SAStrm has no ara-çıkış for its components, do not explode its BOM",
+      "assertions": ["Lower levels are omitted when no ara-çıkış exists", "Stock-only coverage does not explode"]
+    }
+  ]
+}
