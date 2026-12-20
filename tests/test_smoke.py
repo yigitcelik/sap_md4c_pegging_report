@@ -41,6 +41,30 @@ def test_example_inputs_load():
         assert len(df) > 0, name + " bos"
 
 
+def _norm_series(series):
+    """Sayisal/tarih/farkli formatli ayni degerleri esitleyen normalizasyon."""
+    import datetime as _dt
+
+    import pandas as _pd
+
+    out = []
+    for val in series.tolist():
+        if val is None or (isinstance(val, float) and _pd.isna(val)) or str(val).strip() in ("", "NaT", "nan", "NaN"):
+            out.append("")
+            continue
+        if isinstance(val, (_pd.Timestamp, _dt.datetime, _dt.date)):
+            ts = _pd.Timestamp(val)
+            out.append(ts.date().isoformat() if ts.normalize() == ts else ts.isoformat())
+            continue
+        try:
+            f = float(val)
+        except (TypeError, ValueError):
+            out.append(str(val).strip())
+            continue
+        out.append(str(int(f)) if f == int(f) else repr(f))
+    return out
+
+
 def _generate(order: str):
     from zmd4c import ZMD4CGenerator, load_input
 
@@ -92,9 +116,9 @@ def test_golden_zmd4c_222222():
     )
 
     for col in golden.columns:
-        a = result[col].astype(str).str.strip().tolist()
-        b = golden[col].astype(str).str.strip().tolist()
-        assert a == b, f"{col} degerleri golden ile ayni degil"
+        a = _norm_series(result[col])
+        b = _norm_series(golden[col])
+        assert a == b, f"{col} degerleri golden ile ayni degil (uretilen={a} golden={b})"
 
 
 @pytest.mark.skipif(not INPUTS.exists(), reason="ornek girdiler yok")
