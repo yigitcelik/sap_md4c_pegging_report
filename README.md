@@ -57,6 +57,23 @@ python -m pytest tests -q
   Stokla kapanan veya ara çıkışı olmayan emirlerin altı patlatılmaz.
 - Seviye 0 = istenen siparişin kendisi.
 
+## Örnek dosyaların yeri
+
+| Klasör | İçerik |
+|---|---|
+| `examples/inputs/` | Girdi örnekleri (girisler, cikislar, depo, bom, lead_times) |
+| `examples/golden/` | Testlerin karşılaştırdığı, gözden geçirilmiş referans çıktılar |
+| `examples/outputs/` | CLI ile üretilmiş örnek çıktılar |
+
+Referansı yeniden üretmek için:
+
+```bash
+python scripts/regenerate_golden.py
+```
+
+Kodda iş kuralı değiştirdiyseniz çıkan farkları **incelemeden** referansı
+güncellemeyin; `test_golden_zmd4c` o durumda bilerek kırılır.
+
 ## Geliştirme
 
 Bu proje, zmd4c-pegging skill'ının bir parçasıdır. Daha fazla bilgi için [SKILL.md](skill/SKILL.md) dosyasına bakabilirsiniz.

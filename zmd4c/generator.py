@@ -30,9 +30,7 @@ from datetime import datetime
 from collections import defaultdict
 from typing import Optional, Union
 
-from .loaders import load_numbers
-
-__all__ = ["ZMD4CGenerator", "load_numbers"]
+__all__ = ["ZMD4CGenerator"]
 
 
 def normalize_pyp(val) -> Optional[str]:
