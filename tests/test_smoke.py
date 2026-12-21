@@ -8,6 +8,10 @@ from pathlib import Path
 
 import pytest
 
+# Referans ciktisi bu tarih icin uretildi; stok/projeS bitis tarihleri
+# reference_date'e bagli oldugundan testler sabit tarih kullanmali.
+GOLDEN_REFERENCE_DATE = __import__("datetime").datetime(2026, 12, 20)
+
 ROOT = Path(__file__).resolve().parents[1]
 INPUTS = ROOT / "examples" / "inputs"
 OUTPUTS = ROOT / "examples" / "outputs"
@@ -81,6 +85,7 @@ def _generate(order: str):
         load_input(str(INPUTS / "depo.xlsx")),
         load_input(str(INPUTS / "bom.xlsx")),
         lead_times=load_input(str(INPUTS / "lead_times_ornek.xlsx")),
+        reference_date=GOLDEN_REFERENCE_DATE,
     )
     return gen.generate_for_order(order)
 
@@ -106,6 +111,8 @@ def test_golden_zmd4c():
     """
     import pandas as pd
 
+    from zmd4c import ZMD4CGenerator
+
     golden_path = OUTPUTS / f"zmd4c_{GOLDEN_ORDER}.xlsx"
     if not golden_path.exists():
         pytest.skip(f"referans cikti yok: {golden_path}")
@@ -125,14 +132,12 @@ def test_golden_zmd4c():
 
     golden = pd.read_excel(golden_path)
 
-    import pandas as _pd
-
     gir = load_input_df("girisler.xlsx")
     cik = cikislar
     dep = load_input_df("depo.xlsx")
     bom = load_input_df("bom.xlsx")
     lt = load_input_df("lead_times_ornek.xlsx")
-    gen = ZMD4CGenerator(gir, cik, dep, bom, lead_times=lt)
+    gen = ZMD4CGenerator(gir, cik, dep, bom, lead_times=lt, reference_date=GOLDEN_REFERENCE_DATE)
     result = gen.generate_for_order(GOLDEN_ORDER)
 
     assert list(result.columns) == list(golden.columns), (
